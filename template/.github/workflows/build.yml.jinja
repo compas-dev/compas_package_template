@@ -23,7 +23,7 @@ jobs:
       - uses: {{ checkout_action }}
         with:
           persist-credentials: false
-      - uses: compas-dev/compas-actions/setup-python@{{ compas_actions_sha }} # {{ compas_actions_version }}
+      - uses: compas-dev/compas-actions/setup-python@{{ compas_actions_version }}
         with:
           python-version: "3.13"
           dependency-groups: dev
@@ -59,7 +59,7 @@ jobs:
       - uses: {{ checkout_action }}
         with:
           persist-credentials: false
-      - uses: compas-dev/compas-actions/setup-python@{{ compas_actions_sha }} # {{ compas_actions_version }}
+      - uses: compas-dev/compas-actions/setup-python@{{ compas_actions_version }}
         with:
           python-version: {% raw %}${{ matrix.python }}{% endraw %}
           dependency-groups: dev

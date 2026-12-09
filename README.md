@@ -41,6 +41,6 @@ Copier merges the changes and marks conflicts for review.
 
 ## Maintaining the template
 
-The pinned action SHAs and the COMPAS requirement live in `copier.yml`. The template's own CI generates packages for the oldest and newest supported Python floors and runs their checks, documentation build, packaging and release preparation.
+The action pins (`compas-actions` by major tag, third-party actions by SHA) and the COMPAS requirement live in `copier.yml`. The template's own CI generates packages for the oldest and newest supported Python floors and runs their checks, documentation build, packaging and release preparation.
 
 The earlier cookiecutter template for COMPAS 1 and 2 is available at tag `cookiecutter`. Release template changes as `vX.Y.Z` tags; Copier uses the newest one by default.
