@@ -1,0 +1,55 @@
+name: test template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python_min: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d # v10.0.0
+      - name: Generate a package
+        env:
+          PYTHON_MIN: ${{ matrix.python_min }}
+        run: |
+          uvx copier copy --defaults --vcs-ref HEAD \
+            -d project_name=compas_demo \
+            -d "description=A generated test package." \
+            -d "author_name=COMPAS" \
+            -d author_email=demo@example.org \
+            -d python_min="$PYTHON_MIN" \
+            . "$RUNNER_TEMP/compas_demo"
+      - name: Check the package
+        working-directory: ${{ runner.temp }}/compas_demo
+        env:
+          PYTHON_MIN: ${{ matrix.python_min }}
+        run: |
+          git init -q
+          uv lock
+          uv run --python "$PYTHON_MIN" pytest
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pyright
+          uv run --group docs mkdocs build --strict
+          uv build
+      - name: Prepare a release
+        working-directory: ${{ runner.temp }}/compas_demo
+        run: |
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.org commit -qm "Generate"
+          uvx --from bump-my-version==1.3.0 bump-my-version bump minor --no-commit --no-tag
+          git diff --name-only | sort > changed.txt
+          printf '%s\n' CHANGELOG.md pyproject.toml src/compas_demo/__init__.py | diff - changed.txt

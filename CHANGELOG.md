@@ -9,21 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-* Added `build` to template `requirements-dev.txt`.
-* Added `.editorconfig`.
-* Added `CHANGELOG.md`.
-* Added `requirements.txt`.
-* Added `tasks.py`.
-
-### Changed
-
-* Fixed import error for `Collection` from `invoke`.
+* Added a Copier template for COMPAS 3 packages: uv with dependency groups, ruff, pyright, pytest with doctests, MkDocs, and compas-actions v2 workflows for checks, release pull requests and trusted publishing.
+* Added a question for the oldest supported Python version, which sets `requires-python`, the ruff target, the pyright version and the test matrix.
+* Added `copier update` support, so generated packages can pull later template changes.
 
 ### Removed
 
-* Removed `black` from `pyproject.toml` of template repo.
-* Removed `black` from `requirements-dev.txt` of template repo.
-* Removed `_static` from docs folder of template repo.
-* Removed `from __future__` imports from python files of template repo.
-* Removed `HERE`, `HOME`, `DATA`, `DOCS`, `TEMP` from `__init__.py` of template repo package.
-* Removed empty `data` and `temp` from template repo.
+* Removed the cookiecutter template. It remains available at tag `cookiecutter`.

@@ -1,0 +1,85 @@
+name: release
+
+# Runs when a release pull request from "prepare release" is merged into main.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release-change:
+    name: Detect release merge
+    runs-on: ubuntu-latest
+    outputs:
+      is-release: {% raw %}${{ steps.release.outputs.is-release }}{% endraw %}
+      version: {% raw %}${{ steps.release.outputs.version }}{% endraw %}
+      tag: {% raw %}${{ steps.release.outputs.tag }}{% endraw %}
+    steps:
+      - uses: compas-dev/compas-actions/release-check@{{ compas_actions_sha }} # {{ compas_actions_version }}
+        id: release
+
+  # The same checks as every pull request, so the two cannot drift apart.
+  build:
+    needs: release-change
+    if: needs.release-change.outputs.is-release == 'true'
+    uses: ./.github/workflows/build.yml
+
+  prepare:
+    needs: [release-change, build]
+    if: needs.release-change.outputs.is-release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: compas-dev/compas-actions/prepare-release@{{ compas_actions_sha }} # {{ compas_actions_version }}
+        with:
+          import-modules: {{ package_name }}
+
+  publish:
+    needs: [release-change, prepare]
+    if: needs.release-change.outputs.is-release == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/{{ project_name }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: {{ download_artifact_action }}
+        with:
+          name: python-package-distributions
+          path: dist
+      - uses: {{ pypi_publish_action }}
+
+  github-release:
+    needs: [release-change, publish]
+    if: needs.release-change.outputs.is-release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: compas-dev/compas-actions/github-release@{{ compas_actions_sha }} # {{ compas_actions_version }}
+        with:
+          github-token: {% raw %}${{ github.token }}{% endraw %}
+          tag-name: {% raw %}${{ needs.release-change.outputs.tag }}{% endraw %}
+          target: {% raw %}${{ github.sha }}{% endraw %}
+
+  docs:
+    needs: [release-change, github-release]
+    if: needs.release-change.outputs.is-release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: compas-dev/compas-actions/docs@{{ compas_actions_sha }} # {{ compas_actions_version }}
+        with:
+          deploy: true
+          version: {% raw %}${{ needs.release-change.outputs.version }}{% endraw %}
+          github-token: {% raw %}${{ github.token }}{% endraw %}
+          python-version: "3.13"
+          dependency-groups: docs

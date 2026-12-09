@@ -1,0 +1,52 @@
+# Contributing
+
+## Development
+
+The project uses [uv](https://docs.astral.sh/uv/). It installs the package in editable mode, together with the `dev` dependency group:
+
+```bash
+uv sync
+```
+
+The checks that run on every pull request:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
+uv run pytest
+```
+
+`uv run ruff format .` and `uv run ruff check --fix .` fix most style issues.
+
+Build the documentation with:
+
+```bash
+uv run --group docs mkdocs serve
+```
+
+## Pull requests
+
+Every pull request adds a line to `CHANGELOG.md`, in the `Unreleased` section under the most fitting heading (`Added`, `Changed` or `Removed`). Changes without user-facing effect can skip this with the `no changelog` label.
+
+## Releases
+
+1. Run the **prepare release** workflow from the Actions tab and choose `patch`, `minor` or `major`. It opens a `release/v<version>` pull request that bumps the version and dates the changelog.
+2. Review and merge that pull request.
+3. On the merge, the **release** workflow runs the checks again, builds the distributions, publishes them to PyPI, creates the GitHub release and deploys the versioned documentation.
+
+Version changes are only accepted from these release pull requests.
+
+## One-time repository setup
+
+- **PyPI**: add a [trusted publisher](https://docs.pypi.org/trusted-publishers/) for project `{{ project_name }}` with owner `{{ github_owner }}`, repository `{{ repository_name }}`, workflow `release.yml` and environment `pypi`. Then create the `pypi` environment under the repository's Settings > Environments.
+- **Documentation**: after the first release has deployed the documentation, set Settings > Pages to deploy from the `gh-pages` branch.
+- **Actions**: allow GitHub Actions to create pull requests under Settings > Actions > General, so that **prepare release** can open the release pull request.
+
+## Template updates
+
+The repository was generated from [compas_package_template](https://github.com/compas-dev/compas_package_template). Pull in later template changes, such as updated action pins, with:
+
+```bash
+uvx copier update
+```
