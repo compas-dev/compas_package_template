@@ -1,0 +1,105 @@
+_min_copier_version: "9.4"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_message_after_copy: |
+  Created {{ project_name }} in {{ _copier_conf.dst_path }}.
+
+  Next steps:
+
+    cd {{ _copier_conf.dst_path }}
+    git init
+    uv lock
+    uv run pytest
+
+  Then commit everything, including uv.lock, and follow CONTRIBUTING.md to
+  set up publishing to PyPI and the documentation site.
+
+# ----------------------------------------------------------------------------
+# Questions
+# ----------------------------------------------------------------------------
+
+project_name:
+  type: str
+  help: Distribution name on PyPI, for example compas_foo
+  validator: >-
+    {% if not project_name %}The project name is required.{% endif %}
+
+package_name:
+  type: str
+  help: Import name of the package
+  default: "{{ project_name | lower | replace('-', '_') | replace('.', '_') }}"
+  validator: >-
+    {% if not package_name.isidentifier() or package_name != package_name.lower() %}Use a lowercase Python identifier, for example compas_foo.{% endif %}
+
+description:
+  type: str
+  help: One-line description of the package
+  default: ""
+
+author_name:
+  type: str
+  help: Author name, or the name of the group maintaining the package
+  validator: >-
+    {% if not author_name %}The author name is required.{% endif %}
+
+author_email:
+  type: str
+  help: Contact email, also used in the code of conduct
+  validator: >-
+    {% if "@" not in author_email %}Enter an email address.{% endif %}
+
+copyright_holder:
+  type: str
+  help: Copyright holder for the MIT license
+  default: "{{ author_name }}"
+
+github_owner:
+  type: str
+  help: GitHub user or organization that will host the repository
+  default: compas-dev
+
+repository_name:
+  type: str
+  help: GitHub repository name
+  default: "{{ project_name }}"
+
+python_min:
+  type: str
+  help: Oldest supported Python version (Rhino 8 and Grasshopper embed CPython 3.9)
+  choices:
+    - "3.9"
+    - "3.10"
+    - "3.11"
+    - "3.12"
+  default: "3.9"
+
+# ----------------------------------------------------------------------------
+# Pinned versions. These are not asked; `copier update` brings new pins to
+# generated packages. compas-actions is pinned by major tag, so its fixes arrive
+# without a template update; third-party actions are pinned to full commit SHAs.
+# ----------------------------------------------------------------------------
+
+compas_actions_version:
+  type: str
+  when: false
+  default: v2
+
+checkout_action:
+  type: str
+  when: false
+  default: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+
+download_artifact_action:
+  type: str
+  when: false
+  default: "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1"
+
+pypi_publish_action:
+  type: str
+  when: false
+  default: "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2"
+
+compas_requirement:
+  type: str
+  when: false
+  default: compas >=3,<4

@@ -1,0 +1,67 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+{% raw -%}
+concurrency:
+  # github.workflow is the caller's name when the release workflow calls this one.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+{%- endraw %}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: {{ checkout_action }}
+        with:
+          persist-credentials: false
+      - uses: compas-dev/compas-actions/setup-python@{{ compas_actions_version }}
+        with:
+          python-version: "3.13"
+          dependency-groups: dev
+          extras: ""
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Pyright checks the code against the oldest supported Python version,
+      # set by pythonVersion in pyproject.toml.
+      - run: uv run pyright
+
+  test:
+    runs-on: {% raw %}${{ matrix.os }}{% endraw %}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+{%- set supported = ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"] %}
+{%- set ns = namespace(versions=[python_min]) %}
+{%- for version in ["3.12", "3.13", "3.14"] %}
+{%- if supported.index(version) > supported.index(python_min) %}{% set ns.versions = ns.versions + [version] %}{% endif %}
+{%- endfor %}
+        python: [{% for version in ns.versions %}"{{ version }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+{%- if python_min == "3.9" %}
+        # Python 3.9 has no build for Ubuntu 26.04, the current ubuntu-latest.
+        exclude:
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+{%- endif %}
+    steps:
+      - uses: {{ checkout_action }}
+        with:
+          persist-credentials: false
+      - uses: compas-dev/compas-actions/setup-python@{{ compas_actions_version }}
+        with:
+          python-version: {% raw %}${{ matrix.python }}{% endraw %}
+          dependency-groups: dev
+          extras: ""
+      - run: uv run pytest

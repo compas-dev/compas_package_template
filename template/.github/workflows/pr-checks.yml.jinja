@@ -1,0 +1,24 @@
+name: verify pull request
+
+on:
+  pull_request:
+    types: [assigned, opened, synchronize, reopened, labeled, unlabeled]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # A version change must come from a release/v<version> pull request.
+      - uses: compas-dev/compas-actions/release-check@{{ compas_actions_version }}
+
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: compas-dev/compas-actions/pr-checks@{{ compas_actions_version }}
+        with:
+          changelog-path: CHANGELOG.md
+          skip-label: no changelog

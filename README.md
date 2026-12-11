@@ -1,89 +1,46 @@
 # COMPAS package template
 
-Cookiecutter template for COMPAS extensions.
+[Copier](https://copier.readthedocs.io) template for COMPAS 3 extension packages.
 
-[Cookiecutter](https://cookiecutter.readthedocs.io/en/latest/readme.html#)
-is a command-line utility that lets you quickly bootstrap a new project from a template.
-It takes a directory tree and copies it into your new project,
-replacing all the generic info that finds surrounded by templating tags `{{` and `}}` with your project info written in `cookiecutter.json`.
+A generated package comes with:
 
-## Features
-
-* Project directory and file structure
-* Documentation based on [Sphinx](http://www.sphinx-doc.org/en/master/)/[reStructuredText](http://docutils.sourceforge.net/rst.html)
-* Testing framework: [pytest](https://docs.pytest.org/en/latest/)
-* Basic setup script to create pip installable packages
-* Automation of common tasks for development workflow based on [pyinvoke](http://www.pyinvoke.org/) (generate documentation, run tests, check format, etc.)
-* [EditorConfig](https://editorconfig.org/) integration
-* Minimal Github workflows for CI/CD
-
-## What's included
-
-* `.github`
-* `data`
-* `docs`
-* `scripts`
-* `src`
-* `temp`
-* `tests`
-* `.editorconfig`
-* `.gitignore`
-* `CHANGELOG.md`
-* `CONTRIBUTING.md`
-* `LICENSE`
-* `pyproject.toml`
-* `README.md`
-* `requirements-dev.txt`
-* `requirements.txt`
-* `tasks.py`
-
-## Requirements
-
-Install the `cookiecutter` command line utility: `pip install cookiecutter`.
+- `pyproject.toml` packaging with a `src/` layout, a typed example module and tests
+- [uv](https://docs.astral.sh/uv/) for environments, with `dev` and `docs` dependency groups and a committed lock file
+- [ruff](https://docs.astral.sh/ruff/), [pyright](https://microsoft.github.io/pyright/) and [pytest](https://docs.pytest.org/), including doctests
+- MkDocs documentation with Material and mkdocstrings, versioned with mike
+- GitHub Actions built on [compas-actions](https://github.com/compas-dev/compas-actions) v2: checks on every pull request, a changelog check, release pull requests, and trusted publishing to PyPI with a GitHub release and versioned documentation
 
 ## Usage
 
-In the terminal, go to the folder where you want to place your project:
+Generate a package:
 
 ```bash
-cd <your-projects-folder>
+uvx copier copy gh:compas-dev/compas_package_template compas_foo
 ```
 
-Generate a new Cookiecutter template layout:
+Copier asks for the package name, author, GitHub owner and the oldest supported Python version. Then lock and test the new package:
 
 ```bash
-cookiecutter gh:compas-dev/compas_package_template
+cd compas_foo
+git init
+uv lock
+uv run pytest
 ```
 
-Go to project folder:
+`CONTRIBUTING.md` in the generated package describes the development workflow, the release process and the one-time PyPI and GitHub setup.
+
+## Updating a package
+
+Packages remember the template version they were generated from in `.copier-answers.yml`. Pull in later template changes, such as new action pins, with:
 
 ```bash
-cd <project-slug>
+uvx copier update
 ```
 
-Add the project files to the new `git` repo:
+Copier merges the changes and marks conflicts for review.
 
-```bash
-git add .
-git commit -m "Initial commit"
-```
+## Maintaining the template
 
-## Additional settings
+The action pins (`compas-actions` by major tag, third-party actions by SHA) and the COMPAS requirement live in `copier.yml`. The template's own CI generates packages for the oldest and newest supported Python floors and runs their checks, documentation build, packaging and release preparation.
 
-To use the coding style feature with [EditorConfig](https://editorconfig.org/):
-
-Some text editors have a native EditorConfig.
-If yours doesn't, you can download the appropriate plugin [here](https://editorconfig.org/#download).
-
-## Github Actions
-
-Basic CI/CD has already been setup in the .github folder, including automatic building and testing across systems, documentation generation etc.
-
-### Automatic Publishing to PYPI
-
-This requires adding your PYPI token in the repo or organization secrets as `PYPI`.
-If you don't need this feature, go to [.github/workflows/release.yaml]({{cookiecutter.project_folder}}/.github/workflows/release.yml) and delete Lines 27~37.
-
-## License
-
-This template is licensed under the terms of the [MIT License](/LICENSE).
+The earlier cookiecutter template for COMPAS 1 and 2 is available at tag `cookiecutter`. Release template changes as `vX.Y.Z` tags; Copier uses the newest one by default.

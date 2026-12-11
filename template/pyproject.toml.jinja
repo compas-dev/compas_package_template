@@ -1,0 +1,116 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+# ============================================================================
+# project info
+# ============================================================================
+
+[project]
+name = "{{ project_name }}"
+description = "{{ description }}"
+readme = "README.md"
+authors = [{ name = "{{ author_name }}", email = "{{ author_email }}" }]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">={{ python_min }}"
+dynamic = ["version"]
+keywords = ["compas", "architecture", "engineering", "fabrication", "construction"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Topic :: Scientific/Engineering",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+dependencies = ["{{ compas_requirement }}"]
+
+[project.urls]
+Homepage = "https://{{ github_owner }}.github.io/{{ repository_name }}"
+Documentation = "https://{{ github_owner }}.github.io/{{ repository_name }}"
+Repository = "https://github.com/{{ github_owner }}/{{ repository_name }}"
+Changelog = "https://github.com/{{ github_owner }}/{{ repository_name }}/blob/main/CHANGELOG.md"
+Issues = "https://github.com/{{ github_owner }}/{{ repository_name }}/issues"
+
+# Register modules containing COMPAS plugin implementations, for example:
+# [project.entry-points."compas.plugins"]
+# {{ package_name }} = "{{ package_name }}.plugins"
+
+[dependency-groups]
+dev = [
+    "pyright",
+    "pytest",
+    "ruff",
+]
+docs = [
+    "mike",
+    "mkdocs-material",
+    "mkdocstrings[python]",
+]
+
+# ============================================================================
+# packaging
+# ============================================================================
+
+[tool.setuptools.dynamic]
+version = { attr = "{{ package_name }}.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+{{ package_name }} = ["py.typed"]
+
+# ============================================================================
+# style and static analysis
+# ============================================================================
+
+[tool.ruff]
+line-length = 179
+target-version = "py{{ python_min | replace('.', '') }}"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+known-first-party = ["{{ package_name }}"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "{{ python_min }}"
+
+# ============================================================================
+# testing
+# ============================================================================
+
+[tool.pytest.ini_options]
+testpaths = ["src", "tests"]
+addopts = ["-ra", "--strict-markers", "--doctest-modules", "--import-mode=importlib"]
+doctest_optionflags = ["NORMALIZE_WHITESPACE", "IGNORE_EXCEPTION_DETAIL", "NUMBER"]
+
+# ============================================================================
+# releasing: the "prepare release" workflow runs bump-my-version
+# ============================================================================
+
+[tool.bumpversion]
+current_version = "0.0.0"
+message = "Bump version to {new_version}"
+commit = true
+tag = true
+
+[[tool.bumpversion.files]]
+filename = "src/{{ package_name }}/__init__.py"
+search = '__version__ = "{current_version}"'
+replace = '__version__ = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "CHANGELOG.md"
+search = "## Unreleased"
+replace = "## [{new_version}] {now:%Y-%m-%d}"

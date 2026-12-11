@@ -1,0 +1,29 @@
+name: prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-type:
+        description: Semantic version component to bump
+        required: true
+        type: choice
+        options: [patch, minor, major]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-release
+
+jobs:
+  release-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Opens a release/v<version> pull request with the version bump and changelog.
+      - uses: compas-dev/compas-actions/release-pr@{{ compas_actions_version }}
+        with:
+          release-type: {% raw %}${{ inputs.release-type }}{% endraw %}
+          github-token: {% raw %}${{ github.token }}{% endraw %}

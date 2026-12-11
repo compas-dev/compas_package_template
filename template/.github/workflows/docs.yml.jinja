@@ -1,0 +1,25 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+{% raw -%}
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+{%- endraw %}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: compas-dev/compas-actions/docs@{{ compas_actions_version }}
+        with:
+          python-version: "3.13"
+          dependency-groups: docs
+          strict: true

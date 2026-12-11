@@ -1,0 +1,11 @@
+from compas.geometry import Point
+
+from {{ package_name }} import centroid
+
+
+def test_centroid_of_square():
+    assert centroid([[0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]]) == Point(1, 1, 0)
+
+
+def test_centroid_accepts_points():
+    assert centroid([Point(0, 0, 0), Point(0, 0, 4)]) == Point(0, 0, 2)
